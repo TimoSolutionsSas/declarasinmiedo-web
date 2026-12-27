@@ -1,0 +1,491 @@
+/* DeclaraSinMiedo, versión web gratuita: "¿Debo declarar renta?".
+   Los mismos colores y letras de la app de escritorio (azul marino del logo,
+   lienzo gris azulado y una hoja blanca encima), sin fuentes ni recursos de
+   otros sitios: la página abre igual sin internet. */
+
+:root {
+  --marino: #0a2a5e;
+  --marino-hondo: #071d42;
+  --azul: #1668d6;
+  --azul-tenue: #e8f0fb;
+  /* Los enlaces: el mismo azul, un poco más oscuro para leerse bien sobre el fondo (contraste 5,4 a 1). */
+  --enlace: #125bbd;
+  --verde: #0e7a56;
+  --verde-tenue: #e6f5ef;
+  --naranja: #8a5200;
+  --ambar-tenue: #fdf3e3;
+  --tinta: #14202e;
+  --texto-suave: #4f5d69;
+  --papel: #ffffff;
+  --fondo: #e4ebf3;
+  --borde: #d8e0e9;
+  --borde-fuerte: #9fb0c2;
+  --fuente-titulo: Cambria, Constantia, Georgia, "Times New Roman", serif;
+  --fuente-ui: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --radio: 4px;
+  --sombra-papel: 0 1px 2px rgba(10, 42, 94, 0.08), 0 6px 18px rgba(10, 42, 94, 0.07);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--fuente-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: var(--enlace);
+}
+
+:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------------- barra superior ---------------- */
+
+.barra {
+  background: var(--marino);
+  color: #fff;
+}
+
+.barra-contenido {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.barra img {
+  border-radius: var(--radio);
+  background: #fff;
+}
+
+.nombre-app {
+  font-family: var(--fuente-titulo);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.etiqueta-gratis {
+  margin-left: auto;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+/* ---------------- hoja ---------------- */
+
+.hoja {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1rem 2rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  line-height: 1.1;
+  color: var(--marino);
+}
+
+h2 {
+  font-family: var(--fuente-titulo);
+  color: var(--marino);
+  line-height: 1.2;
+}
+
+.entrada {
+  margin: 0 0 0.35rem;
+  font-size: 1.125rem;
+  max-width: 36rem;
+}
+
+.privado {
+  margin: 0 0 1.25rem;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+.aviso {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--naranja);
+  background: var(--ambar-tenue);
+}
+
+.papel {
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-papel);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ---------------- formulario ---------------- */
+
+.anios {
+  border: 0;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  min-width: 0;
+}
+
+.anios legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.opciones-anio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.opcion-anio {
+  flex: 1 1 11rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.55rem;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+
+.opcion-anio:has(input:checked) {
+  border-color: var(--marino);
+  background: var(--azul-tenue);
+  box-shadow: inset 0 0 0 1px var(--marino);
+}
+
+.opcion-anio input {
+  grid-row: span 2;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--marino);
+}
+
+.anio-numero {
+  font-family: var(--fuente-titulo);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--marino);
+  line-height: 1.1;
+}
+
+.anio-detalle {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.campo {
+  margin-bottom: 1.15rem;
+}
+
+.campo > label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.opcional {
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+/* La casilla: el campo hundido donde se escribe, como en el formulario de la DIAN. */
+.entrada-pesos {
+  display: flex;
+  align-items: stretch;
+  max-width: 22rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio);
+  background: #f7f9fc;
+  box-shadow: inset 0 1px 2px rgba(10, 42, 94, 0.08);
+}
+
+.entrada-pesos:focus-within {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(22, 104, 214, 0.25);
+}
+
+.simbolo {
+  display: flex;
+  align-items: center;
+  padding: 0 0.6rem;
+  border-right: 1px solid var(--borde);
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+input[type="text"] {
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--tinta);
+  min-height: 2.75rem;
+  padding: 0.45rem 0.65rem;
+}
+
+.entrada-pesos input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.entrada-pesos input:focus {
+  outline: none;
+}
+
+input.corto {
+  width: 9rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio);
+  background: #f7f9fc;
+  box-shadow: inset 0 1px 2px rgba(10, 42, 94, 0.08);
+}
+
+input[aria-invalid="true"],
+.entrada-pesos:has(input[aria-invalid="true"]) {
+  border-color: #b3261e;
+}
+
+.ayuda {
+  margin: 0.3rem 0 0;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.error {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #b3261e;
+}
+
+.campo-marcar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.6rem;
+  align-items: start;
+}
+
+.campo-marcar input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--marino);
+}
+
+.campo-marcar label {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton {
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.05rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.4rem;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--marino);
+  color: #fff;
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: var(--marino-hondo);
+}
+
+/* El mismo botón cuando es un enlace (la página de error 404). */
+a.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* ---------------- resultado ---------------- */
+
+.resultado {
+  border-top: 4px solid var(--marino);
+}
+
+.resultado.obligado {
+  border-top-color: var(--verde);
+}
+
+.resultado h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.6rem;
+}
+
+.resultado h2:focus {
+  outline: none;
+}
+
+.resultado h2:focus-visible {
+  outline: 3px solid var(--azul);
+}
+
+.condiciones {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  border-top: 1px solid var(--borde);
+}
+
+.condiciones li {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: 0.6rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.condiciones .marca {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio);
+  color: var(--texto-suave);
+  font-family: var(--fuente-ui);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.condiciones li.cumple .marca {
+  border-color: var(--verde);
+  background: var(--verde-tenue);
+  color: var(--verde);
+}
+
+.condiciones .texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.condiciones strong {
+  font-weight: 600;
+}
+
+.cifras {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.nota {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.fecha {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radio);
+  background: var(--azul-tenue);
+}
+
+.fecha p {
+  margin: 0 0 0.5rem;
+}
+
+.fecha p:last-child {
+  margin-bottom: 0;
+}
+
+.fecha-principal {
+  font-size: 1.1rem;
+}
+
+.alerta {
+  font-weight: 600;
+  color: var(--naranja);
+}
+
+/* ---------------- lo que sigue y pie ---------------- */
+
+.siguiente {
+  padding: 1.1rem 1.25rem;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: var(--radio);
+}
+
+.siguiente h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+}
+
+.siguiente p {
+  margin: 0;
+}
+
+.pie {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 1rem 2.5rem;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.pie p {
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 30rem) {
+  .papel {
+    padding: 1rem;
+  }
+
+  .entrada-pesos {
+    max-width: none;
+  }
+
+  .boton {
+    width: 100%;
+  }
+}
