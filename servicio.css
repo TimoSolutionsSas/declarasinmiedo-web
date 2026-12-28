@@ -1,0 +1,200 @@
+/* La sección "Lo hacemos por ti". Los colores y letras son los de web.css. */
+
+.servicio fieldset {
+  border: 0;
+  margin: 0 0 1.15rem;
+  padding: 0;
+  min-width: 0;
+}
+
+.servicio legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.servicio select {
+  font: inherit;
+  color: var(--tinta);
+  min-height: 2.75rem;
+  max-width: 100%;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio);
+  background: #f7f9fc;
+}
+
+.servicio a.boton {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.servicio pre {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.servicio h2 {
+  margin-top: 0;
+}
+
+.servicio h3 {
+  font-family: var(--fuente-titulo);
+  color: var(--marino);
+  font-size: 1.15rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.servicio fieldset .campo-marcar {
+  margin-bottom: 0.6rem;
+}
+
+.servicio fieldset .campo-marcar label {
+  font-weight: 400;
+}
+
+#servicio-precio {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--marino);
+}
+
+.servicio .lista-documentos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--borde);
+}
+
+.servicio .documento {
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--borde);
+  overflow-wrap: anywhere;
+}
+
+.servicio .documento p,
+.servicio .documento ul {
+  margin: 0.25rem 0 0;
+}
+
+.servicio .marca-documento {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.servicio .descripcion {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.servicio .antes {
+  margin: 1.25rem 0;
+  padding: 0 1rem 0.25rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--azul-tenue);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+#servicio-plazo {
+  font-weight: 600;
+}
+
+#servicio-plazo span {
+  display: block;
+}
+
+#servicio-plazo span + span {
+  margin-top: 0.4rem;
+}
+
+#servicio-plazo .nota {
+  font-weight: 400;
+}
+
+.servicio .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.servicio a.boton {
+  text-align: center;
+}
+
+.servicio .boton.secundario {
+  background: var(--papel);
+  color: var(--marino);
+  border: 1px solid var(--marino);
+}
+
+.servicio .boton.secundario:hover {
+  background: var(--azul-tenue);
+}
+
+.servicio pre {
+  padding: 0.75rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio);
+  background: #f7f9fc;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+/* Condiciones y política de privacidad. */
+
+.pagina-legal h1 {
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+}
+
+.pagina-legal h2 {
+  font-size: 1.2rem;
+  margin: 1.4rem 0 0.5rem;
+}
+
+.pagina-legal article {
+  overflow-wrap: anywhere;
+}
+
+.pie a {
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .pagina-legal {
+    background: #fff;
+    color: #000;
+  }
+
+  .pagina-legal .barra,
+  .pagina-legal .volver {
+    display: none;
+  }
+
+  .pagina-legal .hoja,
+  .pagina-legal .pie {
+    max-width: none;
+    padding: 0;
+  }
+
+  .pagina-legal .papel {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .pagina-legal h2 {
+    break-after: avoid;
+  }
+
+  .pagina-legal a[href^="https://"]::after {
+    content: " (" attr(href) ")";
+  }
+}
+
+@media (max-width: 30rem) {
+  .servicio .acciones .boton {
+    width: 100%;
+  }
+}
