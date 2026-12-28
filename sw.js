@@ -9,8 +9,8 @@
 // La página no guarda nada de lo que la persona escribe, así que una versión
 // nueva entra apenas está completa: se ve desde la siguiente visita.
 
-const VERSION = "1.4.0.0-000b4fd495fe";
-const ARCHIVOS = [{"ruta": "debo_declarar.js", "integridad": "sha256-UqxQcGRUq5d4b2eZAK7MUkudVcsugl/X/MiQwTvCRSk="}, {"ruta": "favicon.ico", "integridad": "sha256-JAQvgoluaOvD5DlQHT4WXsBhgMp7FuYj82v9GRMnkX0="}, {"ruta": "img/icono-192.png", "integridad": "sha256-3SqZXl8hoSodub0JNm4LNEP6tdII6Z4K3xWr4RNPAYs="}, {"ruta": "img/icono-512.png", "integridad": "sha256-1sS7cB6AapUcnux/Lsf0QDzd4YRSHWSoQnfviC8FtlE="}, {"ruta": "img/icono-64.png", "integridad": "sha256-lJ3/5zMfgB7O9Xb8p9tRngEAw2lxCNPv3s8K4a3meys="}, {"ruta": "img/icono-maskable-512.png", "integridad": "sha256-eF2mDSHsumMl1LHZm/XdBuHlgteXUWwZR4NiSDlWfFc="}, {"ruta": "index.html", "integridad": "sha256-ncWDI52jkfiFi1BO+QLNMMZ28MZxcLHR3/6EZEO8VKg="}, {"ruta": "manifest.webmanifest", "integridad": "sha256-4KcC6fktArsLRpLGJIe2UhdaHxYauDaVHW9uAX9z8Z8="}, {"ruta": "web.css", "integridad": "sha256-aFI84/cRrp3U6gqvBB3VEd6+cua3Qe4aFRwyiLfjgu8="}];
+const VERSION = "1.4.2.0-dddfdfe7fadd";
+const ARCHIVOS = [{"ruta": "debo_declarar.js", "integridad": "sha256-eGKpbVgTDgulonuyfyRzcV7Aes+NBqz9Ab8UEYNquWM="}, {"ruta": "favicon.ico", "integridad": "sha256-JAQvgoluaOvD5DlQHT4WXsBhgMp7FuYj82v9GRMnkX0="}, {"ruta": "img/icono-192.png", "integridad": "sha256-3SqZXl8hoSodub0JNm4LNEP6tdII6Z4K3xWr4RNPAYs="}, {"ruta": "img/icono-512.png", "integridad": "sha256-1sS7cB6AapUcnux/Lsf0QDzd4YRSHWSoQnfviC8FtlE="}, {"ruta": "img/icono-64.png", "integridad": "sha256-lJ3/5zMfgB7O9Xb8p9tRngEAw2lxCNPv3s8K4a3meys="}, {"ruta": "img/icono-maskable-512.png", "integridad": "sha256-eF2mDSHsumMl1LHZm/XdBuHlgteXUWwZR4NiSDlWfFc="}, {"ruta": "index.html", "integridad": "sha256-0J1B+meK3PRXhkIUuZYtuFYZolJXJbDBBebTDkySwTc="}, {"ruta": "manifest.webmanifest", "integridad": "sha256-4KcC6fktArsLRpLGJIe2UhdaHxYauDaVHW9uAX9z8Z8="}, {"ruta": "web.css", "integridad": "sha256-QwyVXfx+Yh3RftUllKaAHiwefurZwiVP3K+tydcFh9o="}];
 const PREFIJO = "declarasinmiedo-";
 const CACHE = `${PREFIJO}${VERSION}`;
 
