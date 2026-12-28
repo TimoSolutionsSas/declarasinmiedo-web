@@ -201,6 +201,21 @@
   }
 
   // El cursor queda después de la misma cantidad de cifras que tenía antes de agrupar.
+  // La app de escritorio es solo para Windows: quien abre la página desde
+  // otro equipo lo sabe antes de descargar nada.
+  function textoDelEquipo(agente, toques) {
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(agente) || (/Macintosh/i.test(agente) && toques > 1)) {
+      return "Estás en un celular o una tableta: abre esta página desde un computador con Windows 10 u 11 para instalar la app.";
+    }
+    if (!/Windows/i.test(agente)) {
+      return "La app solo funciona en Windows 10 u 11, no en Mac ni en Linux: abre esta página desde un computador con Windows para instalarla.";
+    }
+    return "Para computadores con Windows 10 u 11. No funciona en Mac, Linux ni celulares.";
+  }
+
+  // Solo el instalador publicado en GitHub, por https.
+  const DESCARGA_OFICIAL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/download\/v[\d.]+\/[\w.-]+\.exe$/;
+
   function posicionEquivalente(antes, cursor, despues) {
     let cifras = 0;
     for (let i = 0; i < cursor && i < antes.length; i++) if (/[\d,]/.test(antes[i])) cifras++;
@@ -272,7 +287,9 @@
       etiqueta.htmlFor = "campo-" + clave;
       const explica = crear("p", "explica");
       explica.id = "explica-" + clave;
-      texto.append(etiqueta, explica);
+      const sello = crear("span", "sello", "De tu exógena");
+      sello.hidden = true;
+      texto.append(sello, etiqueta, explica);
 
       const casilla = crear("div", "fila-casilla");
       const caja = crear("div", "entrada-pesos");
@@ -301,7 +318,7 @@
       fila.append(icono, texto, casilla);
       campos.append(fila);
 
-      filas[clave] = { fila: fila, etiqueta: etiqueta, explica: explica, ayuda: ayuda, lleno: lleno };
+      filas[clave] = { fila: fila, etiqueta: etiqueta, explica: explica, ayuda: ayuda, lleno: lleno, sello: sello };
       entradas[clave] = entrada;
       agrupados.set(entrada, "");
     });
@@ -410,10 +427,32 @@
 
     // ---- el resultado en vivo ----
 
-    // Se vuelve true con "Ver mi resultado": desde ahí las casillas vacías ya
-    // son respuestas ($ 0) y se puede decir "No estás obligado".
+    // Se vuelve true con "Ver mi resultado" o al leer la exógena: desde ahí las
+    // casillas vacías ya son respuestas ($ 0) y se puede decir "No estás obligado".
     let confirmado = false;
     let ultimoAnuncio = null;
+
+    // Lo que llenó la exógena: su año y las casillas que siguen con su cifra.
+    const exogena = { anio: null, claves: new Set() };
+    const descarga = datos.descarga_windows && DESCARGA_OFICIAL.test(String(datos.descarga_windows.url))
+      ? datos.descarga_windows
+      : null;
+
+    function marcarExogena(clave, viene) {
+      filas[clave].fila.classList.toggle("de-exogena", viene);
+      filas[clave].sello.hidden = !viene;
+      if (viene) exogena.claves.add(clave);
+      else exogena.claves.delete(clave);
+    }
+
+    function textoDeOrigen(anio) {
+      if (!exogena.claves.size) return "";
+      if (anio.anio_gravable !== exogena.anio) {
+        return "Estas cifras son de tu exógena de " + exogena.anio + ", pero elegiste el año " + anio.anio_gravable + ".";
+      }
+      if (exogena.claves.size < anio.condiciones.length) return "Con tu exógena de " + exogena.anio + " y lo que cambiaste.";
+      return "Con las cifras de tu exógena de " + exogena.anio + ".";
+    }
 
     function pintar() {
       const anio = anioElegido();
@@ -456,7 +495,10 @@
         corto = "Revisa la cifra que no se entiende.";
       } else if (confirmado) {
         titulo = "No estás obligado a declarar renta del año " + anio.anio_gravable;
-        resumen = "No cumples ninguna de las " + cuantas + " condiciones con las cifras que escribiste.";
+        resumen = exogena.claves.size
+          ? "No cumples ninguna de las " + cuantas + " condiciones con las cifras de tu exógena. " +
+            "Si al cierre del año eras responsable de IVA, márcalo: eso solo ya obliga."
+          : "No cumples ninguna de las " + cuantas + " condiciones con las cifras que escribiste.";
         corto = "No estás obligado a declarar.";
       } else if (escrito) {
         titulo = "Hasta ahora no cumples ninguna condición";
@@ -474,6 +516,11 @@
       tablero.classList.toggle("obligado", respuesta.obligado && !conErrores);
       porId("resultado-titulo").textContent = titulo;
       porId("resultado-resumen").textContent = resumen;
+      const origen = porId("resultado-origen");
+      origen.textContent = textoDeOrigen(anio);
+      origen.hidden = !origen.textContent;
+      origen.classList.toggle("alerta", exogena.claves.size > 0 && anio.anio_gravable !== exogena.anio);
+      porId("descarga").hidden = !(descarga && respuesta.obligado && !conErrores);
 
       // Las condiciones que ya obligan, a la vista sin abrir el detalle.
       const etiquetas = porId("resultado-cumplidas");
@@ -492,7 +539,7 @@
         let escritoAqui;
         if (!lectura.ok) escritoAqui = "Esta cifra todavía no se entiende. ";
         else if (lectura.vacio) escritoAqui = (confirmado ? "Lo dejaste en blanco: cuenta como " : "En blanco: cuenta como ") + pesos(0) + ". ";
-        else escritoAqui = "Escribiste " + pesos(c.valor) + ". ";
+        else escritoAqui = (exogena.claves.has(c.clave) ? "Tu exógena dice " : "Escribiste ") + pesos(c.valor) + ". ";
         lista.append(itemCondicion(c.cumple, NOMBRE_CORTO[c.clave] || c.descripcion, escritoAqui + textoRegla(c)));
         if (tramos[i]) tramos[i].classList.toggle("encendido", c.cumple);
       });
@@ -558,6 +605,7 @@
         previos.set(entrada, entrada.value);
       });
       entrada.addEventListener("input", function (evento) {
+        if (exogena.claves.has(clave)) marcarExogena(clave, false);
         agruparAlEscribir(entrada, evento);
         if (entrada.getAttribute("aria-invalid") === "true" && leerPesos(entrada.value).ok) {
           quitarError(entrada, "error-" + clave);
@@ -616,9 +664,146 @@
       porId("resultado-titulo").focus();
     }
 
-    if (datos.reforma) {
+    // ---- la exógena: se lee aquí mismo (exogena.js) y llena el formulario ----
+
+    function mensajeDeLaExogena(error) {
+      const codigo = error && error.codigo;
+      if (codigo === "pesado") {
+        return "Este archivo pesa más de 8 MB: no parece la exógena de la DIAN, que pesa mucho menos. Revisa que sea el archivo correcto.";
+      }
+      if (codigo === "pdf") return "Este archivo es un PDF. Sube el Excel (.xlsx) que se descarga en la DIAN con «Guardar».";
+      if (codigo === "excel-antiguo") {
+        return "Este archivo es un Excel antiguo (.xls) o tiene contraseña. Sube el .xlsx tal como lo descargaste de la DIAN.";
+      }
+      if (codigo === "no-excel") return "Este archivo no es un Excel. Sube el .xlsx tal como lo descargaste de la DIAN.";
+      if (codigo === "navegador") return "Tu navegador no puede leer el archivo aquí. Actualízalo o escribe tus cifras a mano.";
+      if (codigo === "sin-anio") {
+        return "Tu exógena no dice de qué año es. Descárgala otra vez en la DIAN o escribe tus cifras a mano.";
+      }
+      if (codigo === "cifra") {
+        return "La cifra de «" + (NOMBRE_CORTO[error.dato] || "una condición") + "» en tu exógena no se puede usar: " +
+          "es negativa o demasiado grande. Revisa el archivo o escribe tus cifras a mano.";
+      }
+      return "Este archivo no parece la exógena de la DIAN. Sube el .xlsx tal como lo descargaste, sin cambiarlo, o escribe tus cifras a mano.";
+    }
+
+    function llenarConExogena(leida, avisar) {
+      const anio = datos.anios.find(function (a) { return a.anio_gravable === leida.anio; });
+      if (!anio) {
+        avisar("error", "Tu exógena es del año " + leida.anio + " y esta página calcula " +
+          enLista(datos.anios.map(function (a) { return String(a.anio_gravable); })) +
+          ". Descarga en la DIAN la del año que vas a declarar.");
+        return;
+      }
+      formulario.querySelectorAll("input[name=anio]").forEach(function (radio) {
+        radio.checked = Number(radio.value) === anio.anio_gravable;
+      });
+      Object.keys(entradas).forEach(function (clave) {
+        const entrada = entradas[clave];
+        entrada.value = formatoCifra.format(leida.topes[clave] || 0);
+        agrupados.set(entrada, entrada.value);
+        quitarError(entrada, "error-" + clave);
+        marcarExogena(clave, true);
+      });
+      // Solo los dos últimos dígitos, que es lo que pide la fecha límite.
+      const digitos = leida.cedulaDeCiudadania ? dosUltimosDigitos(leida.documento) : null;
+      if (digitos !== null) {
+        cedula.value = digitos;
+        quitarError(cedula, "error-cedula");
+      }
+      exogena.anio = anio.anio_gravable;
+      confirmado = true;
+      mostrarAnio();
+      avisar("ok", "Listo: tu exógena de " + anio.anio_gravable + " llenó tus cinco cifras" +
+        (digitos !== null ? " y tu fecha límite" : "") +
+        ". Revísalas y suma lo que nadie le haya reportado a la DIAN, como un pago en efectivo.");
+    }
+
+    function iniciarExogena() {
+      const zona = porId("exogena");
+      const selector = porId("archivo-exogena");
+      const estado = porId("exogena-estado");
+      const anuncio = porId("exogena-anuncio");
+      const lector = window.DeclaraSinMiedoExogena;
+      if (!lector || typeof lector.leer !== "function") {
+        zona.hidden = true;
+        porId("o-escribe").hidden = true;
+        return;
+      }
+      // Si se suben dos archivos seguidos, solo cuenta el último.
+      let turno = 0;
+
+      function avisar(clase, texto) {
+        estado.className = "exogena-estado " + clase;
+        estado.textContent = texto;
+        estado.hidden = false;
+        anuncio.textContent = texto;
+      }
+
+      async function usar(archivo) {
+        if (!archivo) return;
+        const mio = ++turno;
+        avisar("leyendo", "Leyendo tu exógena…");
+        let leida;
+        try {
+          leida = await lector.leer(archivo);
+        } catch (error) {
+          if (mio === turno) avisar("error", mensajeDeLaExogena(error));
+          return;
+        }
+        if (mio === turno) llenarConExogena(leida, avisar);
+      }
+
+      function conArchivos(evento) {
+        const tipos = evento.dataTransfer && evento.dataTransfer.types;
+        return Boolean(tipos) && Array.prototype.indexOf.call(tipos, "Files") !== -1;
+      }
+
+      selector.addEventListener("change", function () {
+        const archivo = selector.files && selector.files[0];
+        // Así se puede volver a subir el mismo archivo.
+        selector.value = "";
+        usar(archivo);
+      });
+      zona.addEventListener("dragover", function (evento) {
+        if (!conArchivos(evento)) return;
+        evento.preventDefault();
+        evento.dataTransfer.dropEffect = "copy";
+        zona.classList.add("encima");
+      });
+      zona.addEventListener("dragleave", function (evento) {
+        if (!zona.contains(evento.relatedTarget)) zona.classList.remove("encima");
+      });
+      zona.addEventListener("drop", function (evento) {
+        if (!conArchivos(evento)) return;
+        evento.preventDefault();
+        zona.classList.remove("encima");
+        usar(evento.dataTransfer.files[0]);
+      });
+      // Un archivo soltado fuera del cuadro no reemplaza la página.
+      ["dragover", "drop"].forEach(function (tipo) {
+        window.addEventListener(tipo, function (evento) {
+          if (conArchivos(evento) && !zona.contains(evento.target)) {
+            evento.preventDefault();
+            evento.dataTransfer.dropEffect = "none";
+          }
+        });
+      });
+    }
+
+    if (descarga) {
+      porId("descarga-enlace").href = descarga.url;
+      porId("descarga-detalle").textContent = "Instalador oficial, versión " + descarga.version + ", unos " +
+        descarga.megas + " MB. Después la app te avisa cuando hay una versión nueva.";
+      porId("descarga-huella").textContent = descarga.sha256;
+      porId("descarga-equipo").textContent = textoDelEquipo(navigator.userAgent || "", navigator.maxTouchPoints || 0);
+    }
+
+    const reforma = datos.reforma;
+    if (reforma && typeof reforma.estado === "string") {
       const pie = porId("pie-reforma");
-      pie.textContent = "Reforma tributaria: " + datos.reforma + " Esta página calcula con la ley vigente para cada año.";
+      const nombre = typeof reforma.titulo === "string" ? reforma.titulo + ". " : "";
+      pie.textContent = "Reforma tributaria: " + nombre + reforma.estado + " Esta página calcula con la ley vigente para cada año.";
       pie.hidden = false;
     }
     opcionesAnio.addEventListener("change", mostrarAnio);
@@ -626,6 +811,7 @@
     formulario.addEventListener("submit", responder);
     // Al volver con "Atrás", el navegador puede conservar el año o la casilla de IVA.
     window.addEventListener("pageshow", pintar);
+    iniciarExogena();
     mostrarAnio();
     formulario.hidden = false;
     tablero.hidden = false;

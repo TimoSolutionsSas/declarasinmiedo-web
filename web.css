@@ -351,7 +351,8 @@ input[aria-invalid="true"],
 
 .garantias svg,
 .privado svg,
-.icono svg {
+.icono svg,
+.exogena svg {
   flex: none;
   fill: none;
   stroke: currentColor;
@@ -411,6 +412,221 @@ input[aria-invalid="true"],
   height: 1.15rem;
   margin-top: 0.1rem;
   color: var(--verde);
+}
+
+/* ---------------- la exógena: el camino corto ---------------- */
+
+.exogena {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.95rem;
+  margin: 0 0 1.1rem;
+  padding: 1.15rem 1.2rem;
+  border: 1.5px dashed #9cc0ee;
+  border-radius: 16px;
+  background-color: #f3f8ff;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.exogena.encima {
+  border-style: solid;
+  border-color: var(--azul);
+  background-color: #e6f0ff;
+}
+
+.exogena-icono {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 13px;
+  background-color: var(--azul);
+  background-image: linear-gradient(180deg, #2a7bef, #1361cc);
+  color: #fff;
+  box-shadow: 0 10px 20px -12px rgba(22, 104, 214, 0.8);
+}
+
+.exogena-icono svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.exogena-texto {
+  min-width: 0;
+}
+
+.exogena h2 {
+  margin: 0.1rem 0 0.3rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.exogena-texto > p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.exogena-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.2rem;
+  margin-top: 0.9rem;
+}
+
+/* El selector de archivos queda oculto a la vista pero se alcanza con el
+   teclado; el botón que se ve es su etiqueta. */
+.archivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+}
+
+.archivo:focus-visible + .boton-archivo {
+  outline: 3px solid var(--azul);
+  outline-offset: 3px;
+}
+
+.boton-archivo svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-right: 0.5rem;
+}
+
+.enlace-dian {
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-underline-offset: 0.18em;
+}
+
+.exogena-privado {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+  margin: 0.8rem 0 0;
+  font-size: 0.82rem;
+  color: #24443a;
+}
+
+.exogena-privado svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.12rem;
+  color: var(--verde);
+}
+
+@media (hover: none) {
+  .solo-arrastre {
+    display: none;
+  }
+}
+
+.exogena-estado {
+  margin: 0.8rem 0 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.exogena-estado.leyendo {
+  border-color: #c9dcf8;
+  background-color: var(--azul-tenue);
+  color: #0d4a9e;
+}
+
+.exogena-estado.ok {
+  border-color: #bfe6d4;
+  background-color: var(--verde-tenue);
+  color: #0b5c41;
+}
+
+.exogena-estado.error {
+  border-color: #f2c4bf;
+  background-color: #fdeeec;
+  color: var(--rojo);
+}
+
+.exogena-como {
+  margin-top: 0.75rem;
+}
+
+.exogena-como summary {
+  width: fit-content;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--enlace);
+  cursor: pointer;
+}
+
+.exogena-como ol {
+  margin: 0.55rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.86rem;
+}
+
+.exogena-como li + li {
+  margin-top: 0.25rem;
+}
+
+.exogena-como p {
+  margin: 0.55rem 0 0;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+}
+
+.o-escribe {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.o-escribe::before,
+.o-escribe::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--borde);
+}
+
+@media (max-width: 30rem) {
+  .exogena {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 1rem;
+  }
+
+  .exogena-icono {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .boton-archivo {
+    width: 100%;
+  }
+
+  .enlace-dian {
+    display: block;
+    width: 100%;
+    padding: 0.55rem 0;
+    text-align: center;
+  }
+
+  .exogena-privado {
+    margin-top: 0.5rem;
+  }
 }
 
 .anios,
@@ -572,6 +788,19 @@ input[aria-invalid="true"],
   font-weight: 600;
   line-height: 1.35;
   cursor: pointer;
+}
+
+/* La cifra que llenó la exógena; se quita si la persona la cambia. */
+.sello {
+  display: inline-block;
+  margin: 0 0 0.25rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--verde-tenue);
+  color: #0b5c41;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .explica {
@@ -1049,6 +1278,119 @@ input[aria-invalid="true"],
 
 .resultado .nota {
   margin: 0.9rem 0 0;
+}
+
+.origen {
+  margin: 0.45rem 0 0;
+  font-size: 0.82rem;
+  color: #9fb4da;
+}
+
+.origen.alerta {
+  font-weight: 600;
+  color: #fcd34d;
+}
+
+/* ---------------- la app para Windows, cuando toca declarar ---------------- */
+
+.descarga {
+  margin-top: 1rem;
+  padding: 1rem 1.05rem 1.05rem;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 14px;
+  background-color: #0f2f4f;
+}
+
+.descarga h3 {
+  margin: 0 0 0.4rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.02rem;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.descarga p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #c6d3ec;
+}
+
+.descarga .descarga-equipo {
+  margin-top: 0.6rem;
+  font-weight: 600;
+  color: #b5eed4;
+}
+
+.descarga .boton {
+  width: 100%;
+  margin-top: 0.85rem;
+}
+
+.descarga .nota {
+  margin-top: 0.55rem;
+}
+
+.descarga-aviso {
+  margin-top: 0.7rem;
+}
+
+.descarga-aviso summary {
+  width: fit-content;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #c6d3ec;
+  cursor: pointer;
+}
+
+.descarga-aviso summary:hover {
+  color: #fff;
+}
+
+.descarga-aviso p {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.huella {
+  display: block;
+  margin: 0.3rem 0;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  background-color: #0a2440;
+  color: #e6edfb;
+  font-size: 0.74rem;
+  word-break: break-all;
+}
+
+/* ---------------- la consulta oficial y el aviso ---------------- */
+
+.confirmar {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.enlace-claro {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #9cc3ff;
+  text-underline-offset: 0.18em;
+}
+
+.enlace-claro:hover {
+  color: #fff;
+}
+
+.confirmar p,
+.responsabilidad {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--texto-noche);
+}
+
+.responsabilidad {
+  margin-top: 0.8rem;
 }
 
 /* ---------------- lo que sigue y pie ---------------- */
