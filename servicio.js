@@ -243,8 +243,8 @@
 
   // ---------------- la página ----------------
 
-  const TEXTO_EXOGENA = "Cómo descargarla tú mismo: entra a dian.gov.co, opción «Portal Transaccional», "
-    + "con tu usuario y contraseña. Nunca nos envíes tu contraseña.";
+  // El video de TI.MO SOLUTIONS que muestra cómo se descarga la exógena, paso a paso.
+  const VIDEO_EXOGENA = "https://www.timosolutionssas.com/declarasinmiedo/#exogena";
   const NO_DISPONIBLE = "No disponible por ahora";
   const AVISO_SOLO_URGENTE = "Con el plazo normal no alcanzamos antes de tu fecha límite: marca Urgente.";
   const AVISO_NO_ALCANZA = "No alcanzamos a entregarte a tiempo.";
@@ -394,9 +394,14 @@
         item.append(detalles);
       }
       if (doc.id === "18_EXOGENA_DIAN") {
+        const video = enlaceExterno(VIDEO_EXOGENA, "Cómo descargarla: video paso a paso (1:26)");
+        video.className = "enlace-video";
         const linea = crear("p", "documento-enlace");
-        linea.append(enlaceExterno("https://www.dian.gov.co/", TEXTO_EXOGENA));
-        item.append(linea);
+        linea.append(
+          "O entra tú mismo a ", enlaceExterno("https://www.dian.gov.co/", "dian.gov.co"),
+          ", opción «Portal Transaccional», con tu usuario y contraseña. Nunca nos envíes tu contraseña."
+        );
+        item.append(video, linea);
       }
       return item;
     }

@@ -524,6 +524,19 @@
       // La oferta de "Lo hacemos por ti" (solo con el servicio encendido) va con la descarga.
       const oferta = porId("oferta-servicio");
       if (oferta) oferta.hidden = !(respuesta.obligado && !conErrores);
+      // Con la exógena leída, la app y el servicio pasan a su recuadro, junto al
+      // «Listo»: quedan a la vista apenas se lee, sin bajar por el resultado.
+      const opciones = porId("exogena-opciones");
+      const cajas = [porId("descarga"), oferta].filter(Boolean);
+      if (exogena.anio !== null) {
+        cajas.forEach(function (caja) {
+          if (caja.parentNode !== opciones) opciones.append(caja);
+        });
+      }
+      const ofrecidas = cajas.filter(function (caja) { return !caja.hidden; }).length;
+      porId("exogena-siguiente").hidden = exogena.anio === null || ofrecidas === 0;
+      porId("exogena-siguiente-titulo").textContent = "Con estas cifras debes declarar renta del año " +
+        anio.anio_gravable + (ofrecidas > 1 ? ". Elige cómo hacerla:" : ". Así puedes hacerla:");
       // Lo que el resultado ya ofrece no se repite en las tarjetas del final.
       const appAlFinal = document.querySelector("main .siguiente:not(.siguiente-servicio)");
       const servicioAlFinal = document.querySelector("main .siguiente-servicio");
@@ -733,6 +746,12 @@
       // Las cifras ya están escritas: "o escribe tus cifras a mano" ya no aplica.
       porId("o-escribe").hidden = true;
       porId("exogena-boton-texto").textContent = "Subir otra exógena (.xlsx)";
+      // Ya la tiene, así que sabe bajarla: la explicación y la ayuda para
+      // descargarla sobran. Subir otra sigue a mano, sin recargar la página.
+      porId("exogena").classList.add("leida");
+      ["exogena-explica", "exogena-dian", "exogena-privado", "exogena-como"].forEach(function (id) {
+        porId(id).hidden = true;
+      });
       mostrarAnio();
       avisar("ok", "Listo: tu exógena de " + anio.anio_gravable + " llenó tus cinco cifras" +
         (digitos !== null ? " y tu fecha límite" : "") +

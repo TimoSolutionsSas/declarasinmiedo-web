@@ -63,20 +63,26 @@
 
     <form id="formulario" class="tarjeta" novalidate hidden>
       <section class="exogena" id="exogena" aria-labelledby="exogena-titulo">
-        <span class="exogena-icono" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M12 9v10"/></svg></span>
+        <span class="exogena-icono" aria-hidden="true"><svg class="icono-archivo" viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M12 9v10"/></svg><svg class="icono-listo" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <div class="exogena-texto">
           <h2 id="exogena-titulo">Llena todo con tu exógena</h2>
-          <p>Es el Excel que la DIAN arma con lo que bancos, empleadores y otras entidades le reportaron sobre ti. Con él partes de lo mismo que la DIAN ya sabe de ti; sin él, el resultado depende de lo que escribas.</p>
+          <p id="exogena-explica">Es el Excel que la DIAN arma con lo que bancos, empleadores y otras entidades le reportaron sobre ti. Con él partes de lo mismo que la DIAN ya sabe de ti; sin él, el resultado depende de lo que escribas.</p>
           <div class="exogena-acciones">
             <input type="file" id="archivo-exogena" class="archivo" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
             <label for="archivo-exogena" class="boton boton-archivo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></svg><span id="exogena-boton-texto">Subir mi exógena (.xlsx)</span></label>
             <a id="exogena-dian" class="enlace-dian" href="https://muisca.dian.gov.co/WebArquitectura/DefLogin.faces" target="_blank" rel="noopener noreferrer">No la tengo: descargarla en la DIAN</a>
           </div>
-          <p class="exogena-privado"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h12v9H6z"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span>Se lee en tu navegador: el archivo no sale de tu computador.<span class="solo-arrastre"> También puedes soltarlo aquí.</span></span></p>
+          <p class="exogena-privado" id="exogena-privado"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h12v9H6z"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span>Se lee en tu navegador: el archivo no sale de tu computador.<span class="solo-arrastre"> También puedes soltarlo aquí.</span></span></p>
           <p class="exogena-estado" id="exogena-estado" hidden></p>
           <p class="solo-lectores" id="exogena-anuncio" aria-live="polite"></p>
+          <div class="exogena-siguiente" id="exogena-siguiente" hidden>
+            <p class="exogena-siguiente-titulo" id="exogena-siguiente-titulo"></p>
+            <div class="exogena-opciones" id="exogena-opciones"></div>
+          </div>
           <details class="exogena-como" id="exogena-como">
             <summary>¿Cómo descargo mi exógena?</summary>
+            <a class="enlace-video" id="exogena-video" href="https://www.timosolutionssas.com/declarasinmiedo/#exogena" target="_blank" rel="noopener noreferrer">Mira el video paso a paso (1:26)</a>
+            <p class="exogena-pasos">O sigue estos pasos:</p>
             <ol>
               <li>Toca «No la tengo: descargarla en la DIAN». Se abre la página oficial de la DIAN en otra pestaña.</li>
               <li>Elige «A nombre propio» y entra con tu documento y tu contraseña de la DIAN.</li>
@@ -170,7 +176,7 @@
         </div>
         <div id="oferta-servicio" class="oferta-servicio" hidden>
           <h3>¿Prefieres que la hagamos por ti?</h3>
-          <p>Preparamos tu declaración con tus documentos y te entregamos la guía: tú la revisas y la presentas. Desde $ 185.000, precio final.</p>
+          <p>Preparamos tu declaración con tus documentos y te entregamos la guía: tú la revisas y la presentas. Desde $ 130.000, precio final.</p>
           <a class="boton boton-claro" href="servicio.html">Ver «Lo hacemos por ti»</a>
         </div>
         <details class="detalle">
@@ -198,7 +204,7 @@
   <aside class="siguiente siguiente-servicio">
     <div>
       <h2>¿Prefieres que la hagamos por ti?</h2>
-      <p>Preparamos tu declaración de renta con tus documentos y te entregamos la guía para presentarla en la DIAN. Desde $ 185.000, precio final.</p>
+      <p>Preparamos tu declaración de renta con tus documentos y te entregamos la guía para presentarla en la DIAN. Desde $ 130.000, precio final.</p>
     </div>
     <a class="boton" href="servicio.html">Ver «Lo hacemos por ti»</a>
   </aside>
