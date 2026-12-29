@@ -1,7 +1,8 @@
-// DeclaraSinMiedo, versión web: la sección "Lo hacemos por ti".
+// DeclaraSinMiedo, versión web: la página "Lo hacemos por ti" (servicio.html).
 //
 // Precios, plazos, festivos y documentos no están escritos aquí: vienen en el
-// bloque "datos-servicio" de index.html. Las funciones de cálculo también se
+// bloque "datos-servicio" de servicio.html; los años y las fechas límite, en
+// "datos-debo-declarar", el mismo de la página principal. Las funciones de cálculo también se
 // cargan desde Node en las pruebas, que comparan cada resultado con el de la
 // herramienta de Python. Las fechas son texto "AAAA-MM-DD" y se cuentan en
 // UTC, así el huso del equipo no cambia el resultado.
@@ -249,6 +250,7 @@
   const AVISO_NO_ALCANZA = "No alcanzamos a entregarte a tiempo.";
   const AVISO_VENCIDO = "Tu fecha límite ya pasó: igual podemos prepararla, pero la sanción por "
     + "extemporaneidad corre por tu cuenta.";
+  const SIN_PRECIO_FUERA = "Sin precio: este caso no lo cubrimos.";
 
   const formatoPesos = new Intl.NumberFormat("es-CO", {
     style: "currency", currency: "COP", minimumFractionDigits: 0, maximumFractionDigits: 0,
@@ -277,6 +279,10 @@
     return (h % 12 || 12) + ":" + String(minutos).padStart(2, "0") + (h < 12 ? " a. m." : " p. m.");
   }
 
+  function conMayuscula(texto) {
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
   function crear(etiqueta, clase, texto) {
     const nodo = document.createElement(etiqueta);
     if (clase) nodo.className = clase;
@@ -301,12 +307,18 @@
     return JSON.parse(document.getElementById(id).textContent);
   }
 
+  // El último día de declarar ese año (la fecha límite más tardía).
+  function ultimaFecha(anio) {
+    return Object.values(anio.vencimientos).sort().pop();
+  }
+
   function iniciar() {
     const porId = function (nombre) { return document.getElementById("servicio-" + nombre); };
     const seccion = document.getElementById("servicio");
     // Dentro de otra página no se usa, igual que el formulario gratuito.
     if (window.top !== window.self) {
       seccion.hidden = true;
+      document.getElementById("aviso-marco").hidden = false;
       return;
     }
     let datos;
@@ -324,8 +336,6 @@
     const copiar = porId("copiar");
     const cajaTexto = porId("texto");
     const campoCedula = porId("cedula");
-    const cedulaDeArriba = document.getElementById("cedula");
-    let cedulaCopiada = "";
     let referencia = null;
     let actual = null; // las respuestas con las que se puede enviar, o null
     let listaPintada = "";
@@ -336,9 +346,27 @@
     });
     porId("campo-urgente").hidden = !datos.urgente_disponible;
 
+    // El año, como en la página principal: el más reciente, marcado.
+    const hoy = ahoraEnColombia().fecha;
+    anios.forEach(function (anio, posicion) {
+      const opcion = crear("label", "opcion-anio");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "servicio-anio";
+      radio.value = String(anio.anio_gravable);
+      radio.checked = posicion === 0;
+      opcion.append(
+        radio,
+        crear("span", "anio-numero", String(anio.anio_gravable)),
+        crear("span", "anio-detalle", (ultimaFecha(anio) < hoy ? "se declaró en " : "se declara en ")
+          + anio.anio_presentacion)
+      );
+      porId("anios").append(opcion);
+    });
+
     function siONo(nombre) {
-      const valor = porId(nombre).value;
-      return valor === "" ? null : valor === "si";
+      const marcada = seccion.querySelector("input[name=servicio-" + nombre + "]:checked");
+      return marcada ? marcada.value === "si" : null;
     }
 
     function marcadas(grupo) {
@@ -348,33 +376,25 @@
     }
 
     function anioElegido() {
-      const elegido = document.querySelector("#formulario input[name=anio]:checked");
+      const elegido = seccion.querySelector("input[name=servicio-anio]:checked");
       return anios.find(function (a) { return elegido && a.anio_gravable === Number(elegido.value); }) || anios[0];
     }
 
-    // Si arriba ya se escribió la cédula, aquí se copian solo sus dos últimos
-    // dígitos, sin pisar lo que la persona haya escrito en esta sección.
-    function copiarCedula() {
-      if (campoCedula.value !== cedulaCopiada) return;
-      const numeros = cedulaDeArriba.value.replace(/\D/g, "");
-      cedulaCopiada = numeros ? numeros.slice(-2).padStart(2, "0") : "";
-      campoCedula.value = cedulaCopiada;
-    }
-
     function itemDocumento(doc) {
-      const item = crear("li", "documento");
-      item.append(
+      const item = crear("li", "documento" + (doc.obligatorio ? " obligatorio" : ""));
+      const cabeza = crear("div", "documento-cabeza");
+      cabeza.append(
         crear("strong", null, doc.nombre),
-        crear("span", "marca-documento", doc.obligatorio ? " (obligatorio)" : " (si lo tienes)"),
-        crear("p", "descripcion", doc.descripcion)
+        crear("span", "marca-documento", doc.obligatorio ? "Obligatorio" : "Si lo tienes")
       );
+      item.append(cabeza, crear("p", "descripcion", doc.descripcion));
       if (doc.detalles.length) {
         const detalles = crear("ul");
         doc.detalles.forEach(function (detalle) { detalles.append(crear("li", "detalle", detalle)); });
         item.append(detalles);
       }
       if (doc.id === "18_EXOGENA_DIAN") {
-        const linea = crear("p");
+        const linea = crear("p", "documento-enlace");
         linea.append(enlaceExterno("https://www.dian.gov.co/", TEXTO_EXOGENA));
         item.append(linea);
       }
@@ -387,15 +407,18 @@
       listaPintada = firma;
       const caja = porId("documentos");
       caja.replaceChildren();
-      if (!lista) return;
+      if (!lista) {
+        caja.append(crear("p", "nota", "Este caso no lo cubrimos, así que no hay documentos que enviar."));
+        return;
+      }
       const documentos = crear("ul", "lista-documentos");
       lista.documentos.forEach(function (doc) { documentos.append(itemDocumento(doc)); });
-      caja.append(crear("h3", null, "Documentos que debes enviar"), documentos);
+      caja.append(documentos);
       lista.advertencias.forEach(function (advertencia) { caja.append(crear("p", "aviso", advertencia)); });
       if (lista.casosEspeciales.length) {
         caja.append(crear("h3", null, "Casos especiales"));
         lista.casosEspeciales.forEach(function (caso) {
-          const parrafo = crear("p");
+          const parrafo = crear("p", "caso-especial");
           parrafo.append(crear("strong", null, caso.titulo), ". " + caso.recomendacion);
           caja.append(parrafo);
         });
@@ -406,15 +429,36 @@
       return ahora.fecha > datos.precios_validos_hasta;
     }
 
-    function textoPrecio(r) {
+    // El precio en el resumen: la cifra grande, qué declaración es y hasta cuándo vale.
+    function pintarPrecio(r, sinPrecio) {
+      const caja = porId("precio");
+      const vacio = porId("sin-precio");
+      const pegado = porId("precio-pegado");
+      if (sinPrecio) {
+        if (caja.textContent) caja.replaceChildren();
+        escribir(vacio, sinPrecio);
+        vacio.hidden = false;
+        pegado.hidden = true;
+        return;
+      }
+      vacio.hidden = true;
       const nivel = nivelDeIngresos(r.ingresos);
+      const total = formatoPesos.format(precioTotal(datos, nivel, r.acompanamiento, r.urgente));
       const extras = [];
       if (r.acompanamiento) extras.push("el acompañamiento");
       if (r.urgente) extras.push("la entrega urgente");
-      return "Precio: " + formatoPesos.format(precioTotal(datos, nivel, r.acompanamiento, r.urgente))
-        + " (" + datos.iva_texto + "). Tipo de declaración: " + datos.niveles[nivel]
-        + (extras.length ? ", con " + extras.join(" y ") : "") + ". Antes de pagar te confirmamos el precio."
-        + " Precio válido hasta el " + fechaLarga(datos.precios_validos_hasta) + ".";
+      const lineas = [
+        ["precio-valor", total],
+        ["precio-tipo", "Declaración " + datos.niveles[nivel] + (extras.length ? ", con " + extras.join(" y ") : "") + "."],
+        ["precio-iva", conMayuscula(datos.iva_texto) + ". Antes de pagar te confirmamos el precio."],
+        ["precio-validez", "Precio válido hasta el " + fechaLarga(datos.precios_validos_hasta) + "."],
+      ];
+      const firma = lineas.map(function (l) { return l[1]; }).join("");
+      if (caja.textContent !== firma) {
+        caja.replaceChildren.apply(caja, lineas.map(function (l) { return crear("p", l[0], l[1]); }));
+      }
+      escribir(porId("precio-corto"), total + " · " + datos.niveles[nivel]);
+      pegado.hidden = false;
     }
 
     // Devuelve el estado del plazo y las líneas que lo explican.
@@ -448,6 +492,11 @@
         lineas.push("Esa fecha vale si nos envías ya todos los documentos y pagas antes de las "
           + horaLegible(datos.plazos.hora_fin) + " del día en que te confirmemos. Si te demoras, la fecha se corre.");
       }
+      // El color dice cómo va: bien, con cuidado (solo urgente o vencido) o sin forma de cumplir.
+      const tono = !plazo || plazo.estado === "sin_fecha" ? "" : plazo.estado === "normal" ? "bien"
+        : ["no_alcanza", "sin_cobertura"].includes(plazo.estado) ? "mal" : "cuidado";
+      caja.className = "plazo" + (tono ? " " + tono : "");
+      caja.hidden = lineas.length === 0;
       const texto = lineas.join("");
       if (caja.textContent === texto) return;
       caja.replaceChildren.apply(caja, lineas.map(function (linea, i) {
@@ -478,8 +527,7 @@
     function actualizar() {
       const ahora = ahoraEnColombia();
       const anio = anioElegido();
-      escribir(porId("anio"), "Prepararemos tu declaración del año " + anio.anio_gravable
-        + ". Para cambiar el año, elígelo arriba.");
+      escribir(porId("resumen-anio"), "Año " + anio.anio_gravable);
 
       const escrito = campoCedula.value.trim();
       const digitos = /^\d{2}$/.test(escrito) ? escrito : null;
@@ -506,7 +554,7 @@
       const fuera = fueraDeAlcance(r) !== null;
       porId("fuera").hidden = !fuera;
       escribir(porId("fuera"), fuera ? "Este caso no lo cubrimos." : "");
-      escribir(porId("precio"), fuera || preciosVencidos(ahora) ? "" : textoPrecio(r));
+      pintarPrecio(r, fuera ? SIN_PRECIO_FUERA : preciosVencidos(ahora) ? NO_DISPONIBLE : "");
       pintarDocumentos(fuera ? null : documentosNecesarios(datos, r));
       const plazo = fuera ? null : revisarPlazo(ahora, anio, digitos, r.urgente);
       pintarPlazo(plazo);
@@ -581,27 +629,20 @@
     enviar.addEventListener("auxclick", preparar);
     enviar.addEventListener("contextmenu", preparar);
     copiar.addEventListener("click", tocarCopiar);
-    // Escuchar en el documento cubre también el año y la cédula de arriba.
-    document.addEventListener("input", function (evento) {
-      if (evento.target === cedulaDeArriba) copiarCedula();
-      cambio();
-    });
-    document.addEventListener("change", cambio);
+    seccion.addEventListener("input", cambio);
+    seccion.addEventListener("change", cambio);
     // Al volver a la página el navegador puede haber conservado las respuestas.
     window.addEventListener("pageshow", cambio);
     // Una pestaña que se retoma otro día no puede seguir mostrando la fecha de entrega de antes.
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") actualizar();
     });
-    copiarCedula();
     actualizar();
   }
 
-  // Este archivo corre antes que debo_declarar.js, que es quien pone los años:
-  // hay que esperar a que corran todos.
-  if (document.readyState === "complete") {
-    iniciar();
-  } else {
+  if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", iniciar);
+  } else {
+    iniciar();
   }
 })();

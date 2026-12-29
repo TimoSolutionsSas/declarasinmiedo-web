@@ -521,6 +521,23 @@
       origen.hidden = !origen.textContent;
       origen.classList.toggle("alerta", exogena.claves.size > 0 && anio.anio_gravable !== exogena.anio);
       porId("descarga").hidden = !(descarga && respuesta.obligado && !conErrores);
+      // La oferta de "Lo hacemos por ti" (solo con el servicio encendido) va con la descarga.
+      const oferta = porId("oferta-servicio");
+      if (oferta) oferta.hidden = !(respuesta.obligado && !conErrores);
+      // Lo que el resultado ya ofrece no se repite en las tarjetas del final.
+      const appAlFinal = document.querySelector("main .siguiente:not(.siguiente-servicio)");
+      const servicioAlFinal = document.querySelector("main .siguiente-servicio");
+      if (appAlFinal) appAlFinal.hidden = !porId("descarga").hidden;
+      if (servicioAlFinal) servicioAlFinal.hidden = Boolean(oferta) && !oferta.hidden;
+      const caminos = document.querySelector("main > .caminos");
+      if (caminos) caminos.hidden = Boolean(appAlFinal && appAlFinal.hidden && servicioAlFinal && servicioAlFinal.hidden);
+
+      // Con el resultado ya listo (por la exógena o por el botón), el botón sobra:
+      // desde ahí el resultado cambia solo. En el celular, donde el resultado queda
+      // abajo, la barra sigue con el resultado corto y un enlace para bajar a verlo.
+      porId("envio").classList.toggle("listo", confirmado);
+      porId("ver-resultado").hidden = confirmado;
+      porId("ir-resultado").hidden = !confirmado;
 
       // Las condiciones que ya obligan, a la vista sin abrir el detalle.
       const etiquetas = porId("resultado-cumplidas");
@@ -713,6 +730,9 @@
       }
       exogena.anio = anio.anio_gravable;
       confirmado = true;
+      // Las cifras ya están escritas: "o escribe tus cifras a mano" ya no aplica.
+      porId("o-escribe").hidden = true;
+      porId("exogena-boton-texto").textContent = "Subir otra exógena (.xlsx)";
       mostrarAnio();
       avisar("ok", "Listo: tu exógena de " + anio.anio_gravable + " llenó tus cinco cifras" +
         (digitos !== null ? " y tu fecha límite" : "") +
